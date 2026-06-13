@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Airbus Flight Deck Performance Calculator (Flight Sim Only)</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium flight simulation utility mimicking Airbus flight decks to compute takeoff, landing, rate of climb, and Breguet cruise range performance.">
+  <meta name="keywords" content="Airbus, Flight Simulator, Performance Calculator, MCDU, Takeoff Speeds, V1, VR, V2, Fenix A320, FlyByWire, Toliss, Flight Sim">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- KaTeX for aerodynamics formula rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- Full-viewport WebGL ripple grid background -->
+  <div id="ripple-bg" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <svg class="airbus-logo" viewBox="0 0 400 60" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stylized Airbus curves logo -->
+          <path d="M15,10 L45,10 C55,10 60,15 60,25 C60,35 55,40 45,40 L30,40 L30,50 L15,50 Z M30,22 L30,30 L42,30 C46,30 48,28 48,25 C48,22 46,22 42,22 Z" fill="var(--color-airbus-cyan)"/>
+          <path d="M70,10 L85,10 L85,50 L70,50 Z" fill="white"/>
+          <path d="M95,10 L125,10 C135,10 140,15 140,23 C140,29 136,33 130,35 L145,50 L125,50 L113,38 L110,38 L110,50 L95,50 Z M110,21 L110,29 L122,29 C125,29 127,28 127,25 C127,22 125,21 122,21 Z" fill="white"/>
+          <path d="M150,10 L180,10 C188,10 193,14 193,20 C193,25 189,28 183,29 C189,30 195,34 195,40 C195,46 190,50 180,50 L150,50 Z M165,19 L165,26 L178,26 C180,26 181,25 181,22.5 C181,20 180,19 178,19 Z M165,34 L165,41 L180,41 C182,41 183,40 183,37.5 C183,35 182,34 180,34 Z" fill="white"/>
+          <path d="M205,10 L205,37 C205,45 210,50 220,50 C230,50 235,45 235,37 L235,10 L220,10 L220,37 C220,40 219,41 217,41 C215,41 214,40 214,37 L214,10 Z" fill="white"/>
+          <path d="M245,40 C248,43 252,45 258,45 C263,45 266,43 266,40 C266,37 263,36 255,34 C246,32 242,28 242,22 C242,15 248,10 258,10 C265,10 270,12 273,15 L265,24 C263,22 260,21 257,21 C254,21 251,22 251,24.5 C251,27 254,28 261,30 C270,32 275,36 275,41.5 C275,48 269,53 258,53 C250,53 244,50 240,46 Z" fill="white"/>
+          <!-- Star shape / winglet -->
+          <polygon points="310,20 330,10 335,28 320,35" fill="var(--color-airbus-cyan)" opacity="0.8"/>
+          <polygon points="325,30 350,15 355,40 330,48" fill="var(--color-airbus-cyan)" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="header-title">
+        <h1>FLIGHT DECK PERFORMANCE</h1>
+        <span class="sub-heading">AIRCRAFT SYSTEM UTILITY</span>
+      </div>
+      <div class="header-status">
+        <div class="status-item timer">
+          <span class="status-label">UTC TIME</span>
+          <span id="utc-clock" class="status-value font-mono">00:00:00Z</span>
+        </div>
+        <div class="status-item theme-switch">
+          <button id="theme-toggle-btn" aria-label="Toggle cockpit lighting theme" class="glass-btn">
+            <span class="icon">☀</span> <span class="text">COCKPIT FLOOD</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="app-main-grid">
+      
+      <!-- Left Column: Planning Form -->
+      <section class="planning-panel glass-card">
+        <div class="panel-header">
+          <h2>PLANNING PARAMETERS</h2>
+          <span class="panel-badge">INPUT</span>
+        </div>
+        
+        <form id="perf-input-form" autocomplete="off" onsubmit="event.preventDefault();">
+          
+          <!-- Category 1: Aircraft Specs -->
+          <fieldset class="form-section">
+            <legend class="section-title">1. Aircraft & Configuration</legend>
+            <div class="form-grid-3">
+              <div class="input-group">
+                <label for="ac-type">A/C Type</label>
+                <select id="ac-type" name="acType" class="form-control">
+                  <!-- Javascript populated -->
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="gross-weight">Gross Weight</label>
+                <div class="input-with-addon">
+                  <input type="number" id="gross-weight" name="weight" step="1" min="10000" max="650000" value="65000" class="form-control" required>
+                  <select id="weight-unit" name="weightUnit" class="addon-select">
+                    <option value="kg">kg</option>
+                    <option value="lbs">lbs</option>
+                  </select>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="cg-mac">CG (% MAC)</label>
+                <input type="number" id="cg-mac" name="cg" step="0.1" min="10" max="45" value="25.0" class="form-control" placeholder="e.g. 25.0" required>
+              </div>
+            </div>
+            
+            <div class="form-grid-3">
+              <div class="input-group">
+                <label for="flap-config">Flaps/Slats Config</label>
+                <select id="flap-config" name="flaps" class="form-control">
+                  <option value="1">1</option>
+                  <option value="1 + F" selected>1 + F</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="FULL">FULL</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="anti-ice">Anti-Ice (A/ICE)</label>
+                <select id="anti-ice" name="antiIce" class="form-control">
+                  <option value="off" selected>Off</option>
+                  <option value="eng">Engine</option>
+                  <option value="total">Total (Eng + Wing)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="air-cond">Air Conditioning</label>
+                <select id="air-cond" name="airCond" class="form-control">
+                  <option value="off">Off</option>
+                  <option value="on" selected>On</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Category 2: Airport & Runway -->
+          <fieldset class="form-section">
+            <legend class="section-title">2. Airport & Runway Specifications</legend>
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label for="airport-icao">Airport (ICAO)</label>
+                <div class="input-with-button">
+                  <input type="text" id="airport-icao" name="icao" maxlength="4" placeholder="e.g. LFPG" class="form-control font-mono uppercase" value="LFPG" required>
+                  <button type="button" id="btn-get-weather" class="primary-btn btn-sm">GET METAR & APT/DATA</button>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="runway-cond">Runway Condition</label>
+                <select id="runway-cond" name="runwayCond" class="form-control">
+                  <option value="Dry" selected>Dry</option>
+                  <option value="Wet">Wet</option>
+                  <option value="Standing Water">Standing Water</option>
+                  <option value="Slush">Slush</option>
+                  <option value="Compacted Snow">Compacted Snow</option>
+                  <option value="Ice">Ice</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="input-group">
+                <label for="runway-length">Runway Length</label>
+                <div class="input-with-addon">
+                  <input type="number" id="runway-length" name="runwayLength" min="500" max="6000" value="4000" class="form-control" required>
+                  <select id="length-unit" name="lengthUnit" class="addon-select">
+                    <option value="m">m</option>
+                    <option value="ft">ft</option>
+                  </select>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="runway-heading">Runway Heading</label>
+                <input type="number" id="runway-heading" name="runwayHeading" min="1" max="360" value="86" class="form-control" placeholder="Deg" required>
+              </div>
+              <div class="input-group">
+                <label for="apt-elevation">Airport Elevation</label>
+                <div class="input-with-addon-static">
+                  <input type="number" id="apt-elevation" name="elevation" min="-1000" max="15000" value="392" class="form-control" required>
+                  <span class="addon-static">ft</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Category 3: Weather QNH Temp Wind -->
+          <fieldset class="form-section">
+            <legend class="section-title">3. Meteorological Conditions</legend>
+            <div class="form-grid-3">
+              <div class="input-group">
+                <label for="qnh-val">QNH (Altimeter)</label>
+                <div class="input-with-addon">
+                  <input type="number" id="qnh-val" name="qnh" step="0.01" min="27.00" max="1060.00" value="1015" class="form-control" required>
+                  <select id="qnh-unit" name="qnhUnit" class="addon-select">
+                    <option value="hPa">hPa</option>
+                    <option value="inHg">inHg</option>
+                  </select>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="oat-temp">OAT (Temperature)</label>
+                <div class="input-with-addon-static">
+                  <input type="number" id="oat-temp" name="temp" min="-50" max="60" value="18" class="form-control" required>
+                  <span class="addon-static">°C</span>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="wind-direction">Wind (Dir / Speed)</label>
+                <div class="input-double">
+                  <input type="number" id="wind-direction" name="windDir" min="0" max="360" value="270" class="form-control text-center" placeholder="Deg" required>
+                  <input type="number" id="wind-speed" name="windSpeed" min="0" max="100" value="12" class="form-control text-center" placeholder="kt" required>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Dynamic Decoded METAR Board -->
+            <div id="metar-console" class="metar-console-box">
+              <span class="console-label">RAW METAR CONSOLE:</span>
+              <p id="raw-metar-text" class="raw-metar font-mono">LFPG 130020Z 27012KT 9999 BKN020 18/12 Q1015 NOSIG</p>
+              <div id="decoded-metar-text" class="decoded-metar">
+                <span>Decoded: Wind 270° at 12 kt, Temp 18°C, QNH 1015 hPa.</span>
+              </div>
+            </div>
+          </fieldset>
+          
+          <!-- Category 4: Cruise Speeds (For Cruise Calculator) -->
+          <fieldset class="form-section hidden" id="cruise-inputs-fieldset">
+            <legend class="section-title">4. Cruise & Range Specs</legend>
+            <div class="form-grid-3">
+              <div class="input-group">
+                <label for="cruise-mach">Cruise Mach</label>
+                <input type="number" id="cruise-mach" name="cruiseMach" step="0.01" min="0.50" max="0.95" value="0.78" class="form-control">
+              </div>
+              <div class="input-group">
+                <label for="cruise-alt">Cruise Altitude</label>
+                <div class="input-with-addon-static">
+                  <input type="number" id="cruise-alt" name="cruiseAlt" min="5000" max="50000" value="35000" class="form-control">
+                  <span class="addon-static">ft</span>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="fuel-weight">Usable Fuel Weight</label>
+                <div class="input-with-addon-static">
+                  <input type="number" id="fuel-weight" name="fuelWeight" min="1000" max="300000" value="18000" class="form-control">
+                  <span id="fuel-unit-label" class="addon-static">kg</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <button type="button" id="btn-calculate" class="calc-submit-btn">
+            <span class="btn-text">RUN PERFORMANCE CALCULATIONS</span>
+            <span class="btn-glow"></span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Airbus MCDU Simulator -->
+      <section class="mcdu-container">
+        <div class="mcdu-bezel">
+          <div class="mcdu-bezel-screws top-left"></div>
+          <div class="mcdu-bezel-screws top-right"></div>
+          <div class="mcdu-bezel-screws bottom-left"></div>
+          <div class="mcdu-bezel-screws bottom-right"></div>
+          
+          <div class="mcdu-header-model">MCDU - THALES MULTIPURPOSE SYSTEM</div>
+
+          <!-- LSK Columns and Screen Wrapper -->
+          <div class="mcdu-screen-area">
+            
+            <!-- Left Line Select Keys (LSK 1L - 6L) -->
+            <div class="lsk-col left">
+              <button type="button" class="lsk-btn" id="lsk-1l" data-lsk="1L"></button>
+              <button type="button" class="lsk-btn" id="lsk-2l" data-lsk="2L"></button>
+              <button type="button" class="lsk-btn" id="lsk-3l" data-lsk="3L"></button>
+              <button type="button" class="lsk-btn" id="lsk-4l" data-lsk="4L"></button>
+              <button type="button" class="lsk-btn" id="lsk-5l" data-lsk="5L"></button>
+              <button type="button" class="lsk-btn" id="lsk-6l" data-lsk="6L"></button>
+            </div>
+
+            <!-- CRT Screen Simulated via CSS -->
+            <div class="mcdu-screen" id="mcdu-screen-crt">
+              <div class="crt-scanline"></div>
+              <div class="crt-flicker"></div>
+              
+              <!-- Screen Grid Layout -->
+              <div class="screen-grid">
+                
+                <!-- Page Title Area -->
+                <div class="screen-row title-row">
+                  <span class="title-left text-white font-mono" id="mcdu-title-left">TAKE OFF</span>
+                  <span class="title-center text-cyan font-mono" id="mcdu-title-center">PERF</span>
+                  <span class="title-right text-white font-mono" id="mcdu-title-right">1/2</span>
+                </div>
+
+                <!-- Screen Contents (Loaded via active MCDU page state) -->
+                <div class="screen-content-area" id="mcdu-screen-content">
+                  <!-- Programmatically populated by app.js -->
+                </div>
+
+                <!-- Scratchpad Area (Bottom Line) -->
+                <div class="screen-row scratchpad-row">
+                  <span class="scratchpad-prefix font-mono text-cyan">&gt;</span>
+                  <span class="scratchpad-text font-mono text-white" id="mcdu-scratchpad"></span>
+                  <span class="scratchpad-cursor blink text-cyan">█</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Line Select Keys (LSK 1R - 6R) -->
+            <div class="lsk-col right">
+              <button type="button" class="lsk-btn" id="lsk-1r" data-lsk="1R"></button>
+              <button type="button" class="lsk-btn" id="lsk-2r" data-lsk="2R"></button>
+              <button type="button" class="lsk-btn" id="lsk-3r" data-lsk="3R"></button>
+              <button type="button" class="lsk-btn" id="lsk-4r" data-lsk="4R"></button>
+              <button type="button" class="lsk-btn" id="lsk-5r" data-lsk="5R"></button>
+              <button type="button" class="lsk-btn" id="lsk-6r" data-lsk="6R"></button>
+            </div>
+          </div>
+
+          <!-- MCDU Keyboard Block -->
+          <div class="mcdu-keyboard">
+            
+            <!-- Page Selector Keypad Group -->
+            <div class="key-group-pages">
+              <button type="button" class="mcdu-key page-key active" id="key-perf" data-key="PERF">PERF</button>
+              <button type="button" class="mcdu-key page-key" id="key-init" data-key="INIT">INIT</button>
+              <button type="button" class="mcdu-key page-key" id="key-prog" data-key="PROG">PROG</button>
+              <button type="button" class="mcdu-key page-key" id="key-spec" data-key="DATA">DATA</button>
+              <button type="button" class="mcdu-key page-key" id="key-menu" data-key="MENU">MENU</button>
+            </div>
+
+            <div class="keyboard-lower-grid">
+              
+              <!-- Letter Keys (A-Z) -->
+              <div class="key-group-alphabet">
+                <button type="button" class="mcdu-key letter" data-char="A">A</button>
+                <button type="button" class="mcdu-key letter" data-char="B">B</button>
+                <button type="button" class="mcdu-key letter" data-char="C">C</button>
+                <button type="button" class="mcdu-key letter" data-char="D">D</button>
+                <button type="button" class="mcdu-key letter" data-char="E">E</button>
+                
+                <button type="button" class="mcdu-key letter" data-char="F">F</button>
+                <button type="button" class="mcdu-key letter" data-char="G">G</button>
+                <button type="button" class="mcdu-key letter" data-char="H">H</button>
+                <button type="button" class="mcdu-key letter" data-char="I">I</button>
+                <button type="button" class="mcdu-key letter" data-char="J">J</button>
+                
+                <button type="button" class="mcdu-key letter" data-char="K">K</button>
+                <button type="button" class="mcdu-key letter" data-char="L">L</button>
+                <button type="button" class="mcdu-key letter" data-char="M">M</button>
+                <button type="button" class="mcdu-key letter" data-char="N">N</button>
+                <button type="button" class="mcdu-key letter" data-char="O">O</button>
+                
+                <button type="button" class="mcdu-key letter" data-char="P">P</button>
+                <button type="button" class="mcdu-key letter" data-char="Q">Q</button>
+                <button type="button" class="mcdu-key letter" data-char="R">R</button>
+                <button type="button" class="mcdu-key letter" data-char="S">S</button>
+                <button type="button" class="mcdu-key letter" data-char="T">T</button>
+                
+                <button type="button" class="mcdu-key letter" data-char="U">U</button>
+                <button type="button" class="mcdu-key letter" data-char="V">V</button>
+                <button type="button" class="mcdu-key letter" data-char="W">W</button>
+                <button type="button" class="mcdu-key letter" data-char="X">X</button>
+                <button type="button" class="mcdu-key letter" data-char="Y">Y</button>
+                
+                <button type="button" class="mcdu-key letter" data-char="Z">Z</button>
+                <button type="button" class="mcdu-key letter functional" data-char="/">/</button>
+                <button type="button" class="mcdu-key letter functional" data-char="SP">SP</button>
+                <button type="button" class="mcdu-key letter functional" id="btn-mcdu-clr" data-char="CLR">CLR</button>
+                <button type="button" class="mcdu-key letter functional" id="btn-mcdu-help" data-char="?">?</button>
+              </div>
+
+              <!-- Number Keys & Nav Arrows -->
+              <div class="key-group-numeric">
+                <button type="button" class="mcdu-key number" data-char="1">1</button>
+                <button type="button" class="mcdu-key number" data-char="2">2</button>
+                <button type="button" class="mcdu-key number" data-char="3">3</button>
+                
+                <button type="button" class="mcdu-key number" data-char="4">4</button>
+                <button type="button" class="mcdu-key number" data-char="5">5</button>
+                <button type="button" class="mcdu-key number" data-char="6">6</button>
+                
+                <button type="button" class="mcdu-key number" data-char="7">7</button>
+                <button type="button" class="mcdu-key number" data-char="8">8</button>
+                <button type="button" class="mcdu-key number" data-char="9">9</button>
+                
+                <button type="button" class="mcdu-key number functional" data-char=".">.</button>
+                <button type="button" class="mcdu-key number" data-char="0">0</button>
+                <button type="button" class="mcdu-key number functional" data-char="+/-">+/-</button>
+                
+                <!-- Extra Arrow Control Keys for CRT paging -->
+                <button type="button" class="mcdu-key nav arrow-up" data-char="UP">▲</button>
+                <button type="button" class="mcdu-key nav arrow-down" data-char="DOWN">▼</button>
+                <button type="button" class="mcdu-key nav page-prev" data-char="PREV">◀</button>
+                <button type="button" class="mcdu-key nav page-next" data-char="NEXT">▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Collapsible Visualization Dashboard -->
+    <section class="visualizer-panel glass-card">
+      <div class="panel-header">
+        <h2>AERODYNAMIC & PHYSICS PERFORMANCE VISUALIZATION</h2>
+        <span class="panel-badge cyan">TELEMETRY</span>
+      </div>
+      
+      <!-- Visualizer Tabs -->
+      <div class="visualizer-tabs">
+        <button type="button" class="viz-tab-btn active" data-viz="takeoff-profile">TAKEOFF RUN PROFILE</button>
+        <button type="button" class="viz-tab-btn" data-viz="drag-curve">AERODYNAMIC DRAG & POWER CURVE</button>
+        <button type="button" class="viz-tab-btn" data-viz="landing-profile">LANDING DECELERATION PROFILE</button>
+      </div>
+
+      <!-- Charts Wrapper -->
+      <div class="viz-charts-container">
+        
+        <!-- Tab 1: Takeoff SVG Chart -->
+        <div class="viz-chart-pane active" id="viz-takeoff-profile">
+          <div class="chart-flex-layout">
+            <div class="svg-container" id="svg-takeoff-container">
+              <!-- SVG Drawn programmatically -->
+            </div>
+            <div class="chart-specs font-mono">
+              <h3>TAKEOFF CRITERIA</h3>
+              <ul class="spec-list">
+                <li><span class="label">Stall Speed (Vs):</span> <span class="val" id="spec-to-vs">-- kts</span></li>
+                <li><span class="label">Lift-off Speed (Vlof):</span> <span class="val" id="spec-to-vlof">-- kts</span></li>
+                <li><span class="label">Mean Ground Roll:</span> <span class="val" id="spec-to-roll">-- m</span></li>
+                <li><span class="label">Total Takeoff Distance:</span> <span class="val" id="spec-to-total">-- m</span></li>
+                <li><span class="label">Avg Acceleration:</span> <span class="val" id="spec-to-accel">-- m/s²</span></li>
+                <li><span class="label">Time to Lift-off:</span> <span class="val" id="spec-to-time">-- s</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Drag/Thrust SVG Chart -->
+        <div class="viz-chart-pane" id="viz-drag-curve">
+          <div class="chart-flex-layout">
+            <div class="svg-container" id="svg-drag-container">
+              <!-- SVG Drawn programmatically -->
+            </div>
+            <div class="chart-specs font-mono">
+              <h3>AERO COEFFICIENTS</h3>
+              <ul class="spec-list">
+                <li><span class="label">Wing Area (S):</span> <span class="val" id="spec-drag-area">-- m²</span></li>
+                <li><span class="label">Parasite Drag (Cd0):</span> <span class="val" id="spec-drag-cd0">--</span></li>
+                <li><span class="label">Induced Drag factor:</span> <span class="val" id="spec-drag-cdi">--</span></li>
+                <li><span class="label">Lift-to-Drag Ratio (L/D):</span> <span class="val" id="spec-drag-ld">--</span></li>
+                <li><span class="label">Green Dot Speed:</span> <span class="val" id="spec-drag-gd">-- kts</span></li>
+                <li><span class="label">Net Thrust Available:</span> <span class="val" id="spec-drag-thrust">-- kN</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Landing Deceleration SVG Chart -->
+        <div class="viz-chart-pane" id="viz-landing-profile">
+          <div class="chart-flex-layout">
+            <div class="svg-container" id="svg-landing-container">
+              <!-- SVG Drawn programmatically -->
+            </div>
+            <div class="chart-specs font-mono">
+              <h3>LANDING CRITERIA</h3>
+              <ul class="spec-list">
+                <li><span class="label">Lowest Select Speed (Vls):</span> <span class="val" id="spec-ld-vls">-- kts</span></li>
+                <li><span class="label">Touchdown Speed (Vtd):</span> <span class="val" id="spec-ld-vtd">-- kts</span></li>
+                <li><span class="label">Braking Roll:</span> <span class="val" id="spec-ld-roll">-- m</span></li>
+                <li><span class="label">Total Stop Distance:</span> <span class="val" id="spec-ld-total">-- m</span></li>
+                <li><span class="label">Braking Decel:</span> <span class="val" id="spec-ld-decel">-- m/s²</span></li>
+                <li><span class="label">Autobrake Mode:</span> <span class="val" id="spec-ld-mode">--</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Aerodynamics Formula Reference Panel
+         ==================================================================== -->
+    <section id="aero-ref" class="aero-ref-panel glass-card">
+      <div class="panel-header">
+        <h2>AERODYNAMICS FORMULA REFERENCE</h2>
+        <span class="panel-badge">THEORY</span>
+      </div>
+
+      <div class="aero-ref-grid">
+
+        <!-- 1. Lift -->
+        <div class="formula-card">
+          <div class="formula-number">01</div>
+          <h3 class="formula-title">Lift <span class="formula-symbol">(L)</span></h3>
+          <p class="formula-def">Aerodynamic force perpendicular to the freestream that supports the aircraft in flight.</p>
+          <div class="formula-eq" data-latex="L = \frac{1}{2}\,\rho V^2 S C_L"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="\rho"></span> = Air density (kg/m³)</li>
+            <li><span class="var-sym" data-latex="V"></span> = True airspeed (m/s)</li>
+            <li><span class="var-sym" data-latex="S"></span> = Wing reference area (m²)</li>
+            <li><span class="var-sym" data-latex="C_L"></span> = Lift coefficient</li>
+          </ul>
+        </div>
+
+        <!-- 2. Drag -->
+        <div class="formula-card">
+          <div class="formula-number">02</div>
+          <h3 class="formula-title">Drag <span class="formula-symbol">(D)</span></h3>
+          <p class="formula-def">Aerodynamic resistance force acting opposite to the direction of flight.</p>
+          <div class="formula-eq" data-latex="D = \frac{1}{2}\,\rho V^2 S C_D"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="C_D"></span> = Drag coefficient</li>
+            <li><span class="var-sym" data-latex="D"></span> = Drag force (N)</li>
+          </ul>
+        </div>
+
+        <!-- 3. Lift Coefficient -->
+        <div class="formula-card">
+          <div class="formula-number">03</div>
+          <h3 class="formula-title">Lift Coefficient <span class="formula-symbol">(C_L)</span></h3>
+          <p class="formula-def">Dimensionless number representing the lift-producing capability of an airfoil.</p>
+          <div class="formula-eq" data-latex="C_L = \dfrac{L}{0.5\,\rho V^2 S}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="L"></span> = Lift force (N)</li>
+          </ul>
+        </div>
+
+        <!-- 4. Drag Coefficient -->
+        <div class="formula-card">
+          <div class="formula-number">04</div>
+          <h3 class="formula-title">Drag Coefficient <span class="formula-symbol">(C_D)</span></h3>
+          <p class="formula-def">Dimensionless number representing aerodynamic drag characteristics.</p>
+          <div class="formula-eq" data-latex="C_D = \dfrac{D}{0.5\,\rho V^2 S}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="D"></span> = Drag force (N)</li>
+          </ul>
+        </div>
+
+        <!-- 5. Drag Polar -->
+        <div class="formula-card">
+          <div class="formula-number">05</div>
+          <h3 class="formula-title">Drag Polar <span class="formula-symbol">(Oswald)</span></h3>
+          <p class="formula-def">Relates total drag to parasite drag and lift-induced drag using Oswald efficiency factor.</p>
+          <div class="formula-eq" data-latex="C_D = C_{D0} + \dfrac{C_L^2}{\pi\,e\,AR}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="C_{D0}"></span> = Zero-lift (parasite) drag</li>
+            <li><span class="var-sym" data-latex="e"></span> = Oswald efficiency (0–1)</li>
+            <li><span class="var-sym" data-latex="AR"></span> = Aspect ratio</li>
+          </ul>
+        </div>
+
+        <!-- 6. Aspect Ratio -->
+        <div class="formula-card">
+          <div class="formula-number">06</div>
+          <h3 class="formula-title">Aspect Ratio <span class="formula-symbol">(AR)</span></h3>
+          <p class="formula-def">Ratio of wingspan squared to wing area — higher AR yields less induced drag.</p>
+          <div class="formula-eq" data-latex="AR = \dfrac{b^2}{S}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="b"></span> = Wingspan (m)</li>
+            <li><span class="var-sym" data-latex="S"></span> = Wing area (m²)</li>
+          </ul>
+        </div>
+
+        <!-- 7. Lift-to-Drag Ratio -->
+        <div class="formula-card">
+          <div class="formula-number">07</div>
+          <h3 class="formula-title">Lift-to-Drag Ratio <span class="formula-symbol">(L/D)</span></h3>
+          <p class="formula-def">Aerodynamic efficiency — the ratio of lift produced to drag incurred at a given flight condition.</p>
+          <div class="formula-eq" data-latex="\frac{L}{D} = \frac{C_L}{C_D}"></div>
+          <ul class="formula-vars">
+            <li>Maximum L/D occurs at <span class="var-sym" data-latex="C_L = \sqrt{\pi\,e\,AR\cdot C_{D0}}"></span></li>
+          </ul>
+        </div>
+
+        <!-- 8. Stall Speed -->
+        <div class="formula-card">
+          <div class="formula-number">08</div>
+          <h3 class="formula-title">Stall Speed <span class="formula-symbol">(V_s)</span></h3>
+          <p class="formula-def">Minimum speed at which the aircraft can maintain level flight before lift collapses.</p>
+          <div class="formula-eq" data-latex="V_s = \sqrt{\dfrac{2W}{\rho\,S\,C_{L_{max}}}}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="W"></span> = Aircraft weight (N)</li>
+            <li><span class="var-sym" data-latex="C_{L_{max}}"></span> = Maximum lift coefficient</li>
+          </ul>
+        </div>
+
+        <!-- 9. Thrust -->
+        <div class="formula-card">
+          <div class="formula-number">09</div>
+          <h3 class="formula-title">Thrust <span class="formula-symbol">(T)</span></h3>
+          <p class="formula-def">Propulsive force generated by expelling mass rearward — derived from the momentum equation for a jet engine.</p>
+          <div class="formula-eq" data-latex="T = \dot{m}(V_e - V_0) + (P_e - P_0)A_e"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="\dot{m}"></span> = Mass flow rate (kg/s)</li>
+            <li><span class="var-sym" data-latex="V_e"></span> = Exhaust velocity (m/s)</li>
+            <li><span class="var-sym" data-latex="V_0"></span> = Flight velocity (m/s)</li>
+            <li><span class="var-sym" data-latex="P_e - P_0"></span> = Exit vs. ambient pressure (Pa)</li>
+            <li><span class="var-sym" data-latex="A_e"></span> = Nozzle exit area (m²)</li>
+          </ul>
+        </div>
+
+        <!-- 10. Takeoff Distance -->
+        <div class="formula-card">
+          <div class="formula-number">10</div>
+          <h3 class="formula-title">Takeoff Ground Roll <span class="formula-symbol">(S_G)</span></h3>
+          <p class="formula-def">Distance required from brake release to lift-off, dependent on net accelerating force.</p>
+          <div class="formula-eq" data-latex="S_G = \dfrac{V_{LOF}^2}{2\bar{a}}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="V_{LOF}"></span> = Lift-off speed (m/s)</li>
+            <li><span class="var-sym" data-latex="\bar{a}"></span> = Mean acceleration = <span class="var-sym" data-latex="\frac{T-D-\mu(W-L)}{m}"></span></li>
+            <li><span class="var-sym" data-latex="\mu"></span> = Runway friction coefficient</li>
+          </ul>
+        </div>
+
+        <!-- 11. Landing Distance -->
+        <div class="formula-card">
+          <div class="formula-number">11</div>
+          <h3 class="formula-title">Landing Stopping Distance <span class="formula-symbol">(S_L)</span></h3>
+          <p class="formula-def">Total runway required from threshold crossing to full stop; includes air transition and braking roll.</p>
+          <div class="formula-eq" data-latex="S_L = S_{air} + \dfrac{V_{TD}^2}{2 a_{brake}}"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="S_{air}"></span> ≈ 300 m (50 ft obstacle to touchdown)</li>
+            <li><span class="var-sym" data-latex="V_{TD}"></span> = Touchdown speed (m/s)</li>
+            <li><span class="var-sym" data-latex="a_{brake}"></span> = Braking deceleration (m/s²)</li>
+          </ul>
+        </div>
+
+        <!-- 12. Breguet Range -->
+        <div class="formula-card">
+          <div class="formula-number">12</div>
+          <h3 class="formula-title">Breguet Range Equation <span class="formula-symbol">(R)</span></h3>
+          <p class="formula-def">Theoretical maximum range of a jet aircraft as a function of aerodynamic efficiency and fuel burn.</p>
+          <div class="formula-eq" data-latex="R = \frac{V}{c_g}\,\frac{L}{D}\,\ln\!\left(\frac{W_i}{W_f}\right)"></div>
+          <ul class="formula-vars">
+            <li><span class="var-sym" data-latex="c_g"></span> = Specific fuel consumption (1/s)</li>
+            <li><span class="var-sym" data-latex="W_i"></span> = Initial (full fuel) weight (N)</li>
+            <li><span class="var-sym" data-latex="W_f"></span> = Final (zero fuel) weight (N)</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Simulation Disclaimer Banner -->
+    <div class="disclaimer-banner">
+      THIS TOOL IS FOR FLIGHT SIMULATION ONLY. DO NOT USE FOR REAL-WORLD AVIATION OPERATIONS.
+    </div>
+
+    <!-- Page Footer -->
+    <footer class="app-footer">
+      <div class="footer-links">
+        <span>Version 1.6</span>
+        <span class="divider">|</span>
+        <a href="#changelog" id="lnk-changelog">Changelog</a>
+        <span class="divider">|</span>
+        <a href="#aero-ref" id="lnk-docs">Formula Reference</a>
+        <span class="divider">|</span>
+        <a href="#privacy">Privacy Statement</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2026 Antigravity Systems. Designed for virtual Airbus Aviators.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Dialog / Modals for Changelog and Docs -->
+  <div id="modal-container" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Changelog</h2>
+        <button id="modal-close" class="close-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body">
+        <!-- Javascript dynamic content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Javascript modules -->
+  <script type="module" src="app.js"></script>
+  <!-- KaTeX auto-render for formula reference panel -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '\\\\(', right: '\\\\)', display: false},
+        {left: '\\\\[', right: '\\\\]', display: true}
+      ],
+      throwOnError: false
+    });
+    // Render .formula-eq elements using data-latex attribute
+    document.querySelectorAll('.formula-eq[data-latex]').forEach(el => {
+      katex.render(el.dataset.latex, el, { displayMode: true, throwOnError: false });
+    });
+    // Render inline .var-sym elements
+    document.querySelectorAll('.var-sym[data-latex]').forEach(el => {
+      katex.render(el.dataset.latex, el, { displayMode: false, throwOnError: false });
+    });
+  "></script>
+</body>
+</html>

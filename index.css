@@ -1,0 +1,1395 @@
+/* ==========================================================================
+   Airbus Flight Deck Performance Calculator - Styling Sheet
+   ========================================================================== */
+
+:root {
+  --color-bg-darkest: #090c10;
+  --color-bg-cockpit: #0f131a;
+  --color-card-bg: rgba(22, 28, 38, 0.7);
+  --color-card-border: rgba(255, 255, 255, 0.08);
+  
+  /* Aviation Palette */
+  --color-airbus-cyan: #00d2ff;
+  --color-airbus-blue: #004b93;
+  --color-airbus-navy: #002244;
+  --color-mcdu-green: #00ff66;
+  --color-mcdu-cyan: #00e5ff;
+  --color-mcdu-magenta: #ff007f;
+  --color-mcdu-orange: #ff9100;
+  --color-mcdu-white: #ffffff;
+  --color-mcdu-amber: #ffcc00;
+  --color-mcdu-bg: #020606;
+  
+  --color-text-primary: #f0f4f8;
+  --color-text-muted: #8c9ba5;
+  --color-warning-red: #ff1e27;
+  --color-warning-bg: #4a0003;
+  
+  --font-interface: 'Inter', -apple-system, sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+  --font-crt: 'Share Tech Mono', monospace;
+  
+  --transition-speed: 0.25s;
+  --glow-shadow: 0 0 10px rgba(0, 210, 255, 0.25);
+  --crt-glow: 0 0 5px currentColor;
+}
+
+/* Light Theme Override */
+body.light-theme {
+  --color-bg-darkest: #f0f3f6;
+  --color-bg-cockpit: #e4e8ec;
+  --color-card-bg: rgba(255, 255, 255, 0.75);
+  --color-card-border: rgba(0, 0, 0, 0.1);
+  --color-text-primary: #1c2430;
+  --color-text-muted: #627280;
+  --color-airbus-blue: #0056b3;
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-interface);
+  background-color: var(--color-bg-darkest);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: hidden;
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+/* ── WebGL Ripple Grid Background ── */
+#ripple-bg {
+  position: fixed;
+  inset: 0;              /* top:0 right:0 bottom:0 left:0 */
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;           /* Behind all page content */
+  pointer-events: none;  /* Clicks pass through to real elements */
+  overflow: hidden;
+}
+
+/* When light theme is on, hide the ripple so the white bg stays clean */
+body.light-theme #ripple-bg {
+  opacity: 0.08;
+}
+
+
+.app-container {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+}
+
+.header-logo {
+  width: 220px;
+}
+
+.airbus-logo {
+  width: 100%;
+  height: auto;
+}
+
+.header-title {
+  text-align: center;
+}
+
+.header-title h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+  color: var(--color-text-primary);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.header-title .sub-heading {
+  font-size: 0.75rem;
+  letter-spacing: 4px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.status-label {
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.status-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-airbus-cyan);
+}
+
+.font-mono {
+  font-family: var(--font-crt);
+}
+
+.glass-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-card-border);
+  color: var(--color-text-primary);
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.glass-btn:hover {
+  background: rgba(0, 210, 255, 0.1);
+  border-color: rgba(0, 210, 255, 0.3);
+  box-shadow: var(--glow-shadow);
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--color-card-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.panel-header h2 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.panel-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 210, 255, 0.15);
+  color: var(--color-airbus-cyan);
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  letter-spacing: 1px;
+}
+
+.panel-badge.cyan {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--color-mcdu-cyan);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+/* Main Grid Layout */
+.app-main-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .app-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Planning Form */
+.planning-panel {
+  padding: 0;
+}
+
+#perf-input-form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-section {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-airbus-cyan);
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  width: 100%;
+  padding-bottom: 5px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+@media (max-width: 600px) {
+  .form-grid-3, .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-group label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.form-control {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-card-border);
+  color: var(--color-text-primary);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: rgba(0, 210, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
+}
+
+.input-with-addon {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-card-border);
+}
+
+.input-with-addon .form-control {
+  border: none;
+  background: transparent;
+}
+
+.addon-select {
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-left: 1px solid var(--color-card-border);
+  color: var(--color-text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 10px;
+  cursor: pointer;
+  outline: none;
+}
+
+.input-with-addon-static {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-card-border);
+}
+
+.input-with-addon-static .form-control {
+  border: none;
+  background: transparent;
+}
+
+.addon-static {
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 1px solid var(--color-card-border);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.input-with-button {
+  display: flex;
+  gap: 8px;
+}
+
+.input-double {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.primary-btn {
+  background: var(--color-airbus-blue);
+  border: 1px solid rgba(0, 210, 255, 0.2);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primary-btn:hover {
+  background: #005dc0;
+  box-shadow: var(--glow-shadow);
+}
+
+.btn-sm {
+  padding: 0 12px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+/* METAR Console Box */
+.metar-console-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 210, 255, 0.15);
+  border-radius: 8px;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.console-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--color-airbus-cyan);
+  letter-spacing: 1px;
+}
+
+.raw-metar {
+  font-size: 0.85rem;
+  color: var(--color-mcdu-amber);
+  word-break: break-all;
+  letter-spacing: 0.5px;
+}
+
+.decoded-metar {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 6px;
+}
+
+/* Calculate Button */
+.calc-submit-btn {
+  position: relative;
+  background: linear-gradient(135deg, var(--color-airbus-blue), #002c60);
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.calc-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 210, 255, 0.3);
+  border-color: var(--color-airbus-cyan);
+}
+
+.calc-submit-btn:active {
+  transform: translateY(1px);
+}
+
+.calc-submit-btn .btn-glow {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.calc-submit-btn:hover .btn-glow {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Airbus MCDU Simulator Styles
+   ========================================================================== */
+.mcdu-container {
+  display: flex;
+  justify-content: center;
+}
+
+.mcdu-bezel {
+  width: 100%;
+  max-width: 440px;
+  background: radial-gradient(circle at 50% 30%, #303740 0%, #202428 100%);
+  border: 5px solid #1a1c1f;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.1);
+  padding: 15px 15px 25px 15px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* 3D bezel rivets */
+.mcdu-bezel-screws {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle, #555 30%, #222 90%);
+  border-radius: 50%;
+  box-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+.mcdu-bezel-screws.top-left { top: 8px; left: 8px; }
+.mcdu-bezel-screws.top-right { top: 8px; right: 8px; }
+.mcdu-bezel-screws.bottom-left { bottom: 8px; left: 8px; }
+.mcdu-bezel-screws.bottom-right { bottom: 8px; right: 8px; }
+
+.mcdu-header-model {
+  text-align: center;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #6a7682;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+}
+
+/* LSK and Screen wrapper */
+.mcdu-screen-area {
+  display: grid;
+  grid-template-columns: 45px 1fr 45px;
+  align-items: center;
+  gap: 5px;
+  background: #111417;
+  padding: 10px 5px;
+  border-radius: 10px;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.8);
+}
+
+.lsk-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 250px; /* Aligns with screen lines */
+  padding: 12px 0;
+}
+
+.lsk-col.left {
+  align-items: flex-start;
+}
+
+.lsk-col.right {
+  align-items: flex-end;
+}
+
+.lsk-btn {
+  width: 32px;
+  height: 20px;
+  background: linear-gradient(180deg, #3a3f44 0%, #22252a 100%);
+  border: 1px solid #111;
+  border-radius: 3px;
+  box-shadow: 1px 2px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: transform 0.05s;
+}
+
+.lsk-btn:active {
+  transform: scale(0.95);
+  background: #111;
+}
+
+/* CRT CRT Screen */
+.mcdu-screen {
+  position: relative;
+  height: 270px;
+  background-color: var(--color-mcdu-bg);
+  border-radius: 8px;
+  border: 4px solid #1d2024;
+  box-shadow: inset 0 0 20px rgba(0,0,0,1);
+  overflow: hidden;
+  padding: 10px 12px;
+}
+
+/* CRT effect overlays */
+.crt-scanline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.06),
+    rgba(0, 255, 0, 0.02),
+    rgba(0, 0, 255, 0.06)
+  );
+  background-size: 100% 3px, 6px 100%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.crt-flicker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(18, 16, 16, 0.1);
+  opacity: 0;
+  z-index: 21;
+  pointer-events: none;
+  animation: flicker 0.15s infinite;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.15; }
+  50% { opacity: 0.18; }
+  100% { opacity: 0.15; }
+}
+
+/* Screen Grid Elements */
+.screen-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+  z-index: 10;
+  position: relative;
+}
+
+.screen-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.title-row {
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 2px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.screen-content-area {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 5px 0;
+  font-size: 0.8rem;
+}
+
+/* Colors standard for MCDU text */
+.text-cyan { color: var(--color-mcdu-cyan); text-shadow: var(--crt-glow); }
+.text-green { color: var(--color-mcdu-green); text-shadow: var(--crt-glow); }
+.text-white { color: var(--color-mcdu-white); text-shadow: var(--crt-glow); }
+.text-magenta { color: var(--color-mcdu-magenta); text-shadow: var(--crt-glow); }
+.text-orange { color: var(--color-mcdu-orange); text-shadow: var(--crt-glow); }
+.text-amber { color: var(--color-mcdu-amber); text-shadow: var(--crt-glow); }
+
+.lbl-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  height: 12px;
+}
+
+.val-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: bold;
+  height: 18px;
+}
+
+/* Empty brackets/input representations on CRT */
+.empty-brackets {
+  color: var(--color-mcdu-orange);
+  letter-spacing: 1px;
+}
+
+.scratchpad-row {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 4px;
+  font-size: 0.85rem;
+  height: 22px;
+  align-items: center;
+}
+
+.scratchpad-text {
+  flex-grow: 1;
+  margin-left: 6px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.scratchpad-cursor {
+  font-size: 0.95rem;
+}
+
+.blink {
+  animation: cursor-blink 1s steps(2, start) infinite;
+}
+
+@keyframes cursor-blink {
+  to { visibility: hidden; }
+}
+
+/* MCDU Keypad */
+.mcdu-keyboard {
+  background: #191c1f;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: inset 0 2px 5px rgba(255,255,255,0.05), 0 3px 5px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.key-group-pages {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.mcdu-key {
+  font-family: var(--font-interface);
+  font-size: 0.65rem;
+  font-weight: 700;
+  height: 32px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.05s ease;
+}
+
+/* Tactical look of keyboard keys */
+.page-key {
+  background: linear-gradient(180deg, #4c525a 0%, #30353c 100%);
+  border: 1px solid #1a1c1f;
+  color: #d1d9e2;
+  box-shadow: 0 2px 2px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.page-key.active {
+  background: linear-gradient(180deg, var(--color-airbus-blue) 0%, #002c60 100%);
+  color: white;
+  border-color: #001f40;
+}
+
+.page-key:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 1px rgba(0,0,0,0.2);
+}
+
+.keyboard-lower-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 12px;
+}
+
+.key-group-alphabet {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.key-group-numeric {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.mcdu-key.letter, .mcdu-key.number {
+  background: linear-gradient(180deg, #2b2f33 0%, #17191b 100%);
+  border: 1px solid #0a0b0c;
+  color: #e3ebf3;
+  box-shadow: 0 2px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  font-size: 0.75rem;
+}
+
+.mcdu-key.letter.functional, .mcdu-key.number.functional {
+  background: linear-gradient(180deg, #3d4349 0%, #272a2e 100%);
+  color: #ff9100;
+  font-size: 0.65rem;
+}
+
+.mcdu-key.nav {
+  background: linear-gradient(180deg, #3d4349 0%, #272a2e 100%);
+  color: #00e5ff;
+  font-size: 0.65rem;
+}
+
+.mcdu-key.letter:active, .mcdu-key.number:active, .mcdu-key.nav:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 1px rgba(0,0,0,0.3);
+  background: #000;
+}
+
+/* ==========================================================================
+   Telemetry & Physics SVG Charts
+   ========================================================================== */
+.visualizer-panel {
+  width: 100%;
+}
+
+.visualizer-tabs {
+  display: flex;
+  background: rgba(0,0,0,0.2);
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+.viz-tab-btn {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--color-card-border);
+  color: var(--color-text-muted);
+  padding: 12px 20px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.viz-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--color-text-primary);
+}
+
+.viz-tab-btn.active {
+  background: rgba(0, 210, 255, 0.05);
+  color: var(--color-airbus-cyan);
+  border-bottom: 2px solid var(--color-airbus-cyan);
+}
+
+.viz-charts-container {
+  padding: 20px;
+  min-height: 280px;
+}
+
+.viz-chart-pane {
+  display: none;
+}
+
+.viz-chart-pane.active {
+  display: block;
+}
+
+.chart-flex-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .chart-flex-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svg-container {
+  width: 100%;
+  height: 240px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  border: 1px solid var(--color-card-border);
+  overflow: hidden;
+}
+
+.chart-specs {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--color-card-border);
+  border-radius: 8px;
+  padding: 15px;
+}
+
+.chart-specs h3 {
+  font-size: 0.85rem;
+  color: var(--color-airbus-cyan);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.spec-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spec-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.spec-list .label {
+  color: var(--color-text-muted);
+}
+
+.spec-list .val {
+  color: var(--color-mcdu-green);
+  font-weight: 700;
+}
+
+/* SVG specific styling classes */
+.grid-line {
+  stroke: rgba(255,255,255,0.06);
+  stroke-width: 1px;
+}
+.axis-line {
+  stroke: rgba(255,255,255,0.2);
+  stroke-width: 1px;
+}
+.chart-line {
+  fill: none;
+  stroke: var(--color-airbus-cyan);
+  stroke-width: 2.5px;
+}
+.chart-line.alt {
+  stroke: var(--color-mcdu-magenta);
+  stroke-dasharray: 4,4;
+}
+.chart-fill {
+  fill: rgba(0, 210, 255, 0.05);
+}
+.chart-marker {
+  fill: var(--color-mcdu-green);
+  stroke: var(--color-bg-cockpit);
+  stroke-width: 2px;
+}
+.chart-marker.alert {
+  fill: var(--color-warning-red);
+}
+.chart-text {
+  font-family: var(--font-crt);
+  font-size: 10px;
+  fill: var(--color-text-muted);
+}
+.chart-text.bold {
+  fill: var(--color-text-primary);
+  font-weight: bold;
+}
+
+/* Disclaimer Banner */
+.disclaimer-banner {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-red);
+  color: var(--color-text-primary);
+  text-align: center;
+  padding: 10px;
+  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(255, 30, 39, 0.1);
+}
+
+/* Footer */
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-card-border);
+}
+
+.app-footer a {
+  color: var(--color-airbus-cyan);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.app-footer a:hover {
+  text-decoration: underline;
+}
+
+.app-footer .divider {
+  margin: 0 8px;
+  color: rgba(255,255,255,0.05);
+}
+
+/* Modal overlays */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease;
+}
+
+.modal-card {
+  width: 90%;
+  max-width: 600px;
+  background: var(--color-bg-cockpit);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--color-card-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  color: var(--color-airbus-cyan);
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.modal-body {
+  padding: 20px;
+  max-height: 400px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+}
+
+.modal-body h4 {
+  color: var(--color-mcdu-green);
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
+
+.modal-body ul {
+  padding-left: 20px;
+  margin-bottom: 10px;
+}
+
+.modal-body code {
+  background: rgba(0,0,0,0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-crt);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MCDU Screen Content Layout Helpers (dynamically injected HTML classes)
+   ========================================================================== */
+
+/* Column helpers inside screen-row */
+.l-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.r-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 1;
+}
+
+.text-right {
+  text-align: right;
+}
+
+/* Override lbl-row and val-row to display as block within columns */
+.l-col .lbl-row,
+.r-col .lbl-row {
+  display: block;
+  text-align: inherit;
+  height: auto;
+}
+
+.l-col .val-row,
+.r-col .val-row {
+  display: block;
+  text-align: inherit;
+  height: auto;
+  margin-bottom: 4px;
+}
+
+/* Screen row gap */
+.screen-content-area .screen-row {
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+/* Utility for uppercase text */
+.uppercase {
+  text-transform: uppercase;
+}
+
+/* Dark styled select elements */
+select.form-control,
+select.addon-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238c9ba5' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+select.addon-select {
+  background-image: none;
+  padding-right: 10px;
+}
+
+select.form-control option,
+select.addon-select option {
+  background-color: #0f131a;
+  color: #f0f4f8;
+}
+
+/* Input number spinner hide */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Animated calculate button pulse on first load */
+@keyframes btn-pulse {
+  0% { box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+  50% { box-shadow: 0 4px 25px rgba(0, 210, 255, 0.4), 0 0 0 4px rgba(0, 210, 255, 0.1); }
+  100% { box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+}
+
+.calc-submit-btn {
+  animation: btn-pulse 3s ease-in-out 1.5s 2;
+}
+
+/* Weather fetch button loading state */
+#btn-get-weather:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Page transition animation on MCDU screen changes */
+.screen-content-area {
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Runway overrun warning pulse */
+@keyframes overrun-pulse {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.overrun-warning {
+  animation: overrun-pulse 0.8s infinite;
+  color: var(--color-warning-red) !important;
+}
+
+/* MCDU key press ripple */
+.mcdu-key {
+  position: relative;
+  overflow: hidden;
+}
+
+.mcdu-key::after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.25) 10%, transparent 10.01%);
+  background-repeat: no-repeat;
+  background-position: 50%;
+  transform: scale(10,10);
+  opacity: 0;
+  transition: transform .3s, opacity .5s;
+}
+
+.mcdu-key:active::after {
+  transform: scale(0,0);
+  opacity: .3;
+  transition: 0s;
+}
+
+/* Hover glow on LSK buttons */
+.lsk-btn:hover {
+  background: linear-gradient(180deg, #4a5360 0%, #2e3540 100%);
+  border-color: rgba(0, 210, 255, 0.3);
+  box-shadow: 0 0 6px rgba(0, 210, 255, 0.25), 1px 2px 2px rgba(0,0,0,0.6);
+}
+
+/* Responsive: on small screens stack the main grid */
+@media (max-width: 900px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header-logo { width: 150px; }
+  .header-title h1 { font-size: 1.1rem; }
+  .mcdu-bezel { max-width: 100%; }
+  .key-group-alphabet { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* ==========================================================================
+   Aerodynamics Formula Reference Panel
+   ========================================================================== */
+
+.aero-ref-panel {
+  width: 100%;
+}
+
+.aero-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+
+/* Individual formula card */
+.formula-card {
+  position: relative;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  padding: 20px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+
+.formula-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(82, 39, 255, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.formula-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 210, 255, 0.35);
+  box-shadow: 0 8px 30px rgba(82, 39, 255, 0.18), 0 0 0 1px rgba(0, 210, 255, 0.1);
+}
+
+/* Big background number */
+.formula-number {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: rgba(82, 39, 255, 0.12);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -2px;
+}
+
+.formula-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: 0.5px;
+}
+
+.formula-symbol {
+  font-size: 0.85rem;
+  color: var(--color-airbus-cyan);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.formula-def {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  border-left: 2px solid rgba(82, 39, 255, 0.4);
+  padding-left: 10px;
+}
+
+/* KaTeX rendered equation container */
+.formula-eq {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  /* Override KaTeX defaults to use our color scheme */
+  color: var(--color-mcdu-white);
+}
+
+/* KaTeX color overrides for dark theme */
+.formula-eq .katex,
+.formula-eq .katex-html {
+  color: var(--color-mcdu-white);
+}
+
+/* Variable list */
+.formula-vars {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.77rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+
+.formula-vars li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Inline KaTeX variable symbol */
+.var-sym {
+  color: var(--color-mcdu-cyan);
+  font-size: 0.9em;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* Scrollbar for formula eq overflow */
+.formula-eq::-webkit-scrollbar {
+  height: 4px;
+}
+.formula-eq::-webkit-scrollbar-track {
+  background: transparent;
+}
+.formula-eq::-webkit-scrollbar-thumb {
+  background: rgba(0, 210, 255, 0.2);
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .aero-ref-grid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
